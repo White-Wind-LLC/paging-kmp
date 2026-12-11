@@ -5,7 +5,7 @@ import co.touchlab.kermit.Severity
 import co.touchlab.kermit.StaticConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -206,7 +206,10 @@ public class StreamingPager<T>(
             }
         }
 
-        awaitClose {
+        // Not `awaitClose`: its block cannot suspend, and cancelling the streams has to take the mutex.
+        try {
+            awaitCancellation()
+        } finally {
             emitter.cancel()
             totalJob.cancel()
             keysJob.cancel()

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1] - unreleased
+
+### Fixed
+
+- `StreamingPager` no longer fails with `ConcurrentModificationException` when its flow collection is cancelled on a
+  multi-threaded dispatcher. Closing the flow walked the map of open portion streams while those streams, already
+  cancelled together with the collection, removed themselves from it on other threads; both now take the pager's
+  mutex.
+
 ## [2.4.0] - 2026-10-21
 
 ### Added
