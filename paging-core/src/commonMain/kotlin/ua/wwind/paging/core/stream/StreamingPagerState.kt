@@ -145,6 +145,7 @@ internal class StreamingPagerState<T>(
         stateMap.orEmpty().filterKeys { key !in it }.values.aggregate(key)
     }.distinctUntilChanged()
 
+    /** Guarded by [mutex]: a stream removes its own entry from whatever thread it ends on. */
     val activeStreams: MutableMap<IntRange, Job> = LinkedHashMap()
 
     /**
@@ -368,9 +369,13 @@ internal class StreamingPagerState<T>(
         sortedToOpen.forEach { range -> openStream(range, scope) }
     }
 
-    fun cancelActiveStreams() {
-        activeStreams.values.forEach { it.cancel(CancellationException("StreamingPager: flow collection cancelled")) }
-        activeStreams.clear()
+    suspend fun cancelActiveStreams() = withContext(NonCancellable) {
+        mutex.withLock {
+            activeStreams.values.forEach {
+                it.cancel(CancellationException("StreamingPager: flow collection cancelled"))
+            }
+            activeStreams.clear()
+        }
     }
 
     /** The `itemKey` path: writes through a [KeyedCache] and confirms real duplicates. Guarded by [mutex]. */
