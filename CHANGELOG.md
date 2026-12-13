@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.4.1] - unreleased
+## [2.4.1] - 2026-12-13
 
 ### Fixed
 
@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
   multi-threaded dispatcher. Closing the flow walked the map of open portion streams while those streams, already
   cancelled together with the collection, removed themselves from it on other threads; both now take the pager's
   mutex.
+- `StreamingPager` keeps tracking a range that an adjust reopened while the range's old stream was still ending (#62).
+  The old stream's cleanup used to drop the new stream's entry and its `Loading` state, so the next adjust opened a
+  duplicate subscription and `prefetchState` could report `Success` while the range was still loading.
 
 ## [2.4.0] - 2026-10-21
 
