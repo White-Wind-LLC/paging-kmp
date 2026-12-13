@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Published `-javadoc.jar` artifacts are now empty instead of carrying Dokka HTML (~700 KB per platform publication),
+  to stay within Maven Central's namespace volume quota (#66). KDoc still reaches IDEs through `-sources.jar`; the
+  HTML docs are still built by `./gradlew generateDocs`.
+
 ## [2.4.1] - 2026-12-13
 
 ### Fixed

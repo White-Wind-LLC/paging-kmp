@@ -1,5 +1,8 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
+import com.vanniktech.maven.publish.SourcesJar
 import org.gradle.api.Action
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -90,6 +93,9 @@ val pomScmDevConnection: String = providers.gradleProperty("POM_SCM_DEV_CONNECTI
 mavenPublishing {
     publishToMavenCentral()
     signAllPublications()
+    // Maven Central requires a -javadoc.jar but not its content. Dokka HTML cost ~700 KB per
+    // publication against the namespace's monthly volume quota; KDoc reaches IDEs via -sources.jar.
+    configure(KotlinMultiplatform(javadocJar = JavadocJar.Empty(), sourcesJar = SourcesJar.Sources()))
     coordinates(project.group.toString(), "paging-core", project.version.toString())
 
     pom {
@@ -117,13 +123,6 @@ mavenPublishing {
             developerConnection.set(pomScmDevConnection)
         }
     }
-}
-
-// Javadoc jar for Maven Central, based on Dokka HTML output
-tasks.register<org.gradle.jvm.tasks.Jar>("javadocJar") {
-    dependsOn("dokkaGeneratePublicationHtml")
-    from(layout.buildDirectory.dir("dokka/html"))
-    archiveClassifier.set("javadoc")
 }
 
 // Ensure build fails if tests fail
