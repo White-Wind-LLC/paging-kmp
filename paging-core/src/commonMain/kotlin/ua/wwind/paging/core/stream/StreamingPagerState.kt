@@ -187,8 +187,12 @@ internal class StreamingPagerState<T>(
 
     suspend fun removeStreamByRange(range: IntRange, stream: Job) = withContext(NonCancellable) {
         mutex.withLock {
-            activeStreams.remove(range)
             keyed?.streamEndedLocked(stream)
+            // A closed stream may run this after a newer one reopened its range: the entry and the
+            // state are then the newer stream's, and dropping them would leave it untracked.
+            val owner = activeStreams[range]
+            if (owner != null && owner !== stream) return@withLock
+            activeStreams.remove(range)
             rangeLoadStates.update { current: Map<IntRange, LoadState>? ->
                 // A stream that ended in an error keeps its state: it is the only record the
                 // consumer has of the failure, and dropping it here reported the list as an empty
