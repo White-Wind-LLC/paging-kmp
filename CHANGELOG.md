@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-14
+
 ### Changed
 
 - Published `-javadoc.jar` artifacts are now empty instead of carrying Dokka HTML (~700 KB per platform publication),
